@@ -1,5 +1,4 @@
-ppx_compare
-===========
+# ppx_compare
 
 Generation of fast comparison and equality functions from type
 expressions and definitions.
@@ -281,4 +280,17 @@ which generates:
 ```ocaml
 val equal : t -> t -> bool [@@zero_alloc]
 val equal__local : local_ t -> local_ t -> bool [@@zero_alloc]
+```
+
+A payload can also be passed:
+
+```ocaml
+type t = int [@@deriving compare ~zero_alloc:strict, equal ~zero_alloc:strict]
+```
+
+which generates:
+
+```ocaml
+val compare : t -> t -> int [@@zero_alloc strict]
+val equal : t -> t -> bool [@@zero_alloc strict]
 ```

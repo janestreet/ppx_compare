@@ -1,4 +1,5 @@
 open Basement.Or_null_shim.Export
+open! Basement.Primitives
 include Ppx_compare_lib_intf.Definitions
 
 external ( = ) : (int[@local_opt]) -> (int[@local_opt]) -> bool = "%equal"
@@ -43,19 +44,16 @@ let equal_abstract ~type_name _ _ =
 ;;
 
 module Builtin = struct
-  [%%template
-  [@@@mode.default l = (global, local)]
-
-  let compare_bool : (bool compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_char : (char compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_float : (float compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_int : (int compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_int32 : (int32 compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_int64 : (int64 compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_nativeint : (nativeint compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_string : (string compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_bytes : (bytes compare[@mode l]) = fun x y -> Poly.compare x y
-  let compare_unit : (unit compare[@mode l]) = fun x y -> Poly.compare x y
+  let compare_bool : bool compare = fun x y -> Poly.compare x y
+  let compare_char : char compare = fun x y -> Poly.compare x y
+  let compare_float : float compare = fun x y -> Poly.compare x y
+  let compare_int : int compare = fun x y -> Poly.compare x y
+  let compare_int32 : int32 compare = fun x y -> Poly.compare x y
+  let compare_int64 : int64 compare = fun x y -> Poly.compare x y
+  let compare_nativeint : nativeint compare = fun x y -> Poly.compare x y
+  let compare_string : string compare = fun x y -> Poly.compare x y
+  let compare_bytes : bytes compare = fun x y -> Poly.compare x y
+  let compare_unit : unit compare = fun x y -> Poly.compare x y
 
   let[@inline] [@zero_alloc] compare_float_u x y =
     Poly.compare (box_float x) (box_float y)
@@ -80,7 +78,7 @@ module Builtin = struct
     | _, [] -> 1
     | x :: xs, y :: ys ->
       let res = compare_elt x y in
-      if res <> 0 then res else (compare_list [@mode l]) compare_elt xs ys
+      if res <> 0 then res else compare_list compare_elt xs ys
   ;;
 
   let compare_option compare_elt a b =
@@ -97,12 +95,9 @@ module Builtin = struct
     | Null, This _ -> -1
     | This _, Null -> 1
     | This a, This b -> compare_elt a b
-  ;;]
+  ;;
 
-  [%%template
-  [@@@kind.default k = base_or_null]
-
-  let[@mode local] compare_array (type a) compare_elt (a : a array) (b : a array) =
+  let compare_array_internal (type a) compare_elt (a : a array) (b : a array) =
     if a == b
     then 0
     else (
@@ -124,12 +119,9 @@ module Builtin = struct
         loop 0 [@nontail]))
   ;;
 
-  let compare_array = [%eta3 compare_array [@kind k] [@mode local]]]
+  let compare_array = [%eta3 compare_array_internal]
 
-  [%%template
-  [@@@kind.default k = base_or_null]
-
-  let[@mode local] compare_iarray (type a) compare_elt (a : a Iarray.t) (b : a Iarray.t) =
+  let compare_iarray_internal (type a) compare_elt (a : a Iarray.t) (b : a Iarray.t) =
     if a == b
     then 0
     else (
@@ -151,33 +143,21 @@ module Builtin = struct
         loop 0 [@nontail]))
   ;;
 
-  let compare_iarray = [%eta3 compare_iarray [@kind k] [@mode local]]]
-
-  [%%template
-  [@@@kind.default __ = value_or_null mod external64]
-  [@@@mode.default l = (global, local)]
-
-  let compare_iarray = (compare_iarray [@kind value_or_null] [@mode l])]
-
-  [%%template
-  let[@mode local] compare_ref compare_elt a b = compare_elt !a !b
-  let compare_ref = [%eta3 compare_ref [@mode local]]]
-
-  [%%template
-  [@@@mode.default l = (global, local)]
-
-  let equal_bool : (bool equal[@mode l]) = fun x y -> Poly.equal x y
-  let equal_char : (char equal[@mode l]) = fun x y -> Poly.equal x y
-  let equal_int : (int equal[@mode l]) = fun x y -> Poly.equal x y
-  let equal_int32 : (int32 equal[@mode l]) = fun x y -> Poly.equal x y
-  let equal_int64 : (int64 equal[@mode l]) = fun x y -> Poly.equal x y
-  let equal_nativeint : (nativeint equal[@mode l]) = fun x y -> Poly.equal x y
-  let equal_string : (string equal[@mode l]) = fun x y -> Poly.equal x y
-  let equal_bytes : (bytes equal[@mode l]) = fun x y -> Poly.equal x y
-  let equal_unit : (unit equal[@mode l]) = fun x y -> Poly.equal x y
+  let compare_iarray = [%eta3 compare_iarray_internal]
+  let compare_ref_internal compare_elt a b = compare_elt !a !b
+  let compare_ref = [%eta3 compare_ref_internal]
+  let equal_bool : bool equal = fun x y -> Poly.equal x y
+  let equal_char : char equal = fun x y -> Poly.equal x y
+  let equal_int : int equal = fun x y -> Poly.equal x y
+  let equal_int32 : int32 equal = fun x y -> Poly.equal x y
+  let equal_int64 : int64 equal = fun x y -> Poly.equal x y
+  let equal_nativeint : nativeint equal = fun x y -> Poly.equal x y
+  let equal_string : string equal = fun x y -> Poly.equal x y
+  let equal_bytes : bytes equal = fun x y -> Poly.equal x y
+  let equal_unit : unit equal = fun x y -> Poly.equal x y
 
   (* [Poly.equal] is IEEE compliant, which is not what we want here. *)
-  let equal_float x y = equal_int ((compare_float [@mode l]) x y) 0
+  let equal_float x y = equal_int (compare_float x y) 0
   let[@inline] [@zero_alloc] equal_float_u x y = equal_int (compare_float_u x y) 0
   let[@inline] [@zero_alloc] equal_int32_u x y = Poly.equal (box_int32 x) (box_int32 y)
   let[@inline] [@zero_alloc] equal_int64_u x y = Poly.equal (box_int64 x) (box_int64 y)
@@ -190,7 +170,7 @@ module Builtin = struct
     match a, b with
     | [], [] -> true
     | [], _ | _, [] -> false
-    | x :: xs, y :: ys -> equal_elt x y && (equal_list [@mode l]) equal_elt xs ys
+    | x :: xs, y :: ys -> equal_elt x y && equal_list equal_elt xs ys
   ;;
 
   let equal_option equal_elt a b =
@@ -198,12 +178,9 @@ module Builtin = struct
     | None, None -> true
     | None, Some _ | Some _, None -> false
     | Some a, Some b -> equal_elt a b
-  ;;]
+  ;;
 
-  [%%template
-  [@@@kind.default k = base_or_null]
-
-  let[@mode local] equal_array (type a) equal_elt (a : a array) (b : a array) =
+  let equal_array_internal (type a) equal_elt (a : a array) (b : a array) =
     a == b
     ||
     let len_a = Array.length a in
@@ -220,12 +197,9 @@ module Builtin = struct
     loop 0 [@nontail]
   ;;
 
-  let equal_array = [%eta3 equal_array [@kind k] [@mode local]]]
+  let equal_array = [%eta3 equal_array_internal]
 
-  [%%template
-  [@@@kind.default k = base_or_null]
-
-  let[@mode local] equal_iarray (type a) equal_elt (a : a Iarray.t) (b : a Iarray.t) =
+  let equal_iarray_internal (type a) equal_elt (a : a Iarray.t) (b : a Iarray.t) =
     a == b
     ||
     let len_a = Iarray.length a in
@@ -242,15 +216,7 @@ module Builtin = struct
     loop 0 [@nontail]
   ;;
 
-  let equal_iarray = [%eta3 equal_iarray [@kind k] [@mode local]]]
-
-  [%%template
-  [@@@kind.default __ = value_or_null mod external64]
-  [@@@mode.default l = (global, local)]
-
-  let equal_iarray = (equal_iarray [@kind value_or_null] [@mode l])]
-
-  [%%template
-  let[@mode local] equal_ref equal_elt a b = equal_elt !a !b
-  let equal_ref = [%eta3 equal_ref [@mode local]]]
+  let equal_iarray = [%eta3 equal_iarray_internal]
+  let equal_ref_internal equal_elt a b = equal_elt !a !b
+  let equal_ref = [%eta3 equal_ref_internal]
 end

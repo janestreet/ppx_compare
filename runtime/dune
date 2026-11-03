@@ -3,4 +3,5 @@
  (public_name ppx_compare.runtime-lib)
  (libraries basement)
  (preprocess
-  (pps ppx_template ppx_shorthand)))
+  (pps ppx_template ppx_shorthand))
+ (ocamlopt_flags :standard -O3))

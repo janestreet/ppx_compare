@@ -24,9 +24,7 @@ module type M1_sig = sig
     include Ppx_compare_lib.Comparable.S with type t := t
     include Ppx_compare_lib.Equal.S with type t := t
     include Ppx_compare_lib.Comparable.S with type t := t
-    include Ppx_compare_lib.Comparable.S__local with type t := t
     include Ppx_compare_lib.Equal.S with type t := t
-    include Ppx_compare_lib.Equal.S__local with type t := t
   end
   [@@ocaml.doc "@inline"]
 
@@ -42,9 +40,7 @@ module type M1_sig_wrong_name = sig
     val compare_t1 : t1 -> t1 -> int
     val equal_t1 : t1 -> t1 -> bool
     val compare_t1 : t1 -> t1 -> int
-    val compare_t1__local : t1 -> t1 -> int
     val equal_t1 : t1 -> t1 -> bool
-    val equal_t1__local : t1 -> t1 -> bool
   end
   [@@ocaml.doc "@inline"]
 
@@ -60,9 +56,7 @@ module type M2_sig = sig
     include Ppx_compare_lib.Comparable.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Equal.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Comparable.S1 with type 'a t := 'a t
-    include Ppx_compare_lib.Comparable.S1__local with type 'a t := 'a t
     include Ppx_compare_lib.Equal.S1 with type 'a t := 'a t
-    include Ppx_compare_lib.Equal.S1__local with type 'a t := 'a t
   end
   [@@ocaml.doc "@inline"]
 
@@ -78,9 +72,7 @@ module type M2_sig_wrong_name = sig
     val compare_t1 : 'a. ('a -> 'a -> int) -> 'a t1 -> 'a t1 -> int
     val equal_t1 : 'a. ('a -> 'a -> bool) -> 'a t1 -> 'a t1 -> bool
     val compare_t1 : 'a. ('a -> 'a -> int) -> 'a t1 -> 'a t1 -> int
-    val compare_t1__local : 'a. ('a -> 'a -> int) -> 'a t1 -> 'a t1 -> int
     val equal_t1 : 'a. ('a -> 'a -> bool) -> 'a t1 -> 'a t1 -> bool
-    val equal_t1__local : 'a. ('a -> 'a -> bool) -> 'a t1 -> 'a t1 -> bool
   end
   [@@ocaml.doc "@inline"]
 
@@ -88,72 +80,67 @@ module type M2_sig_wrong_name = sig
 end
 
 module M1 = struct
-  type t = unit [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = unit [@@deriving compare, equal, compare, equal]
 end
 
 module M2 = struct
-  type t = int [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = int [@@deriving compare, equal, compare, equal]
 end
 
 module M3 = struct
-  type t = bool [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = bool [@@deriving compare, equal, compare, equal]
 end
 
 module M4 = struct
-  type t = int32 [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = int32 [@@deriving compare, equal, compare, equal]
 end
 
 module M5 = struct
-  type t = nativeint [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = nativeint [@@deriving compare, equal, compare, equal]
 end
 
 module M6 = struct
-  type t = int64 [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = int64 [@@deriving compare, equal, compare, equal]
 end
 
 module M7 = struct
-  type t = float [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = float [@@deriving compare, equal, compare, equal]
 end
 
 module M8 = struct
-  type t = bool * float [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = bool * float [@@deriving compare, equal, compare, equal]
 end
 
 module M9 = struct
-  type t = bool * float * int
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = bool * float * int [@@deriving compare, equal, compare, equal]
 end
 
 module M10 = struct
-  type t = bool * float * int * string
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = bool * float * int * string [@@deriving compare, equal, compare, equal]
 end
 
 module M11 = struct
-  type t = int ref [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = int ref [@@deriving compare, equal, compare, equal]
 end
 
 module M12 = struct
-  type t = (float * float) option
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = (float * float) option [@@deriving compare, equal, compare, equal]
 end
 
 module M13 = struct
-  type t = float array [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = float array [@@deriving compare, equal, compare, equal]
 end
 
 module M14 = struct
-  type t = (int * int) array
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = (int * int) array [@@deriving compare, equal, compare, equal]
 end
 
 module M15 = struct
-  type t = float array array
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = float array array [@@deriving compare, equal, compare, equal]
 end
 
 module M16 = struct
-  type t = int list [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = int list [@@deriving compare, equal, compare, equal]
 end
 
 module M17 = struct
@@ -162,7 +149,7 @@ module M17 = struct
     ; b : float array list
     ; mutable c : int * int64 option
     }
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 end
 
 module M18 = struct
@@ -171,20 +158,19 @@ module M18 = struct
     ; b : float
     ; c : float
     }
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 end
 
 module M19 = struct
-  type t = Foo [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = Foo [@@deriving compare, equal, compare, equal]
 end
 
 module M20 = struct
-  type t = Foo of int [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = Foo of int [@@deriving compare, equal, compare, equal]
 end
 
 module M21 = struct
-  type t = Foo of int * float
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = Foo of int * float [@@deriving compare, equal, compare, equal]
 end
 
 module M22 = struct
@@ -192,7 +178,7 @@ module M22 = struct
     | Foo
     | Bar of int
     | Baz of string option
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 end
 
 module M23 = struct
@@ -200,12 +186,11 @@ module M23 = struct
     [ `Foo
     | `Bar of string * string
     ]
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 end
 
 module M24 = struct
-  type t = int * string * [ `Foo | `Bar ]
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = int * string * [ `Foo | `Bar ] [@@deriving compare, equal, compare, equal]
 end
 
 module M25 = struct
@@ -222,9 +207,7 @@ module type M26_sig = sig
     include Ppx_compare_lib.Comparable.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Equal.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Comparable.S1 with type 'a t := 'a t
-    include Ppx_compare_lib.Comparable.S1__local with type 'a t := 'a t
     include Ppx_compare_lib.Equal.S1 with type 'a t := 'a t
-    include Ppx_compare_lib.Equal.S1__local with type 'a t := 'a t
   end
   [@@ocaml.doc "@inline"]
 
@@ -232,21 +215,21 @@ module type M26_sig = sig
 end
 
 module M26 = struct
-  type 'a t = 'a array [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type 'a t = 'a array [@@deriving compare, equal, compare, equal]
 end
 
 module MyList = struct
   type 'a t =
     | Nil
     | Node of 'a * 'a t
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 end
 
 module M27 = struct
-  type t = int [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = int [@@deriving compare, equal, compare, equal]
 
   module Inner = struct
-    type nonrec t = t list [@@deriving compare, equal, compare ~localize, equal ~localize]
+    type nonrec t = t list [@@deriving compare, equal, compare, equal]
 
     let _ = ((compare : int list -> int list -> int) : t -> t -> int)
   end
@@ -254,8 +237,7 @@ end
 
 module M28 = struct
   (* making sure that nobody is reversing the type parameters *)
-  type ('a, 'b) t = ('a * 'b) list
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type ('a, 'b) t = ('a * 'b) list [@@deriving compare, equal, compare, equal]
 
   let (_ : (int, float) t -> int) = [%compare: (int, float) t] [ 1, nan ]
 end
@@ -268,7 +250,7 @@ module M29 = struct
         ; c : float
         }
     | B of float * float * float
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 end
 
 module M30 = struct
@@ -279,7 +261,7 @@ module M30 = struct
         ; c : float
         }
     | B of 'a * 'b
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 end
 
 module type Polyrec_sig = sig
@@ -327,26 +309,23 @@ module type Polyrec_sig = sig
 end
 
 module Polyrec = struct
-  type ('a, 'b) t = T of ('a option, 'b) t
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type ('a, 'b) t = T of ('a option, 'b) t [@@deriving compare, equal, compare, equal]
 
   type ('a, 'b) t1 = T of ('a option, 'b) t2
 
   and ('a, 'b) t2 =
     | T1 of ('a list, 'b) t1
     | T2 of ('a, 'b list) t2
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 end
 
 module type Variance_sig = sig
-  type +'a t [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type +'a t [@@deriving compare, equal, compare, equal]
 end
 
 module Variance = struct
-  type -'a t [@@deriving compare, equal, compare ~localize, equal ~localize]
-
-  type (-'a, +'b) u = 'a t * 'b
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type -'a t [@@deriving compare, equal, compare, equal]
+  type (-'a, +'b) u = 'a t * 'b [@@deriving compare, equal, compare, equal]
 end
 
 module Test = struct
@@ -368,35 +347,30 @@ module Test = struct
 end
 
 module Variant_inclusion = struct
-  type 'a type1 = [ `T1 of 'a ]
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type 'a type1 = [ `T1 of 'a ] [@@deriving compare, equal, compare, equal]
 
   type 'a type2 =
     [ 'a type1
     | `T2
     ]
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 
   type 'a type3 =
     [ `T3
     | 'a type1
     ]
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 
   type 'a type4 =
     [ 'a type2
     | `T4
     | 'a type3
     ]
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  [@@deriving compare, equal, compare, equal]
 
-  type 'a id = 'a [@@deriving compare, equal, compare ~localize, equal ~localize]
-
-  type ('a, 'b) u = [ `u of 'a * 'b ]
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
-
-  type t = [ | (int, int) u ]
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type 'a id = 'a [@@deriving compare, equal, compare, equal]
+  type ('a, 'b) u = [ `u of 'a * 'b ] [@@deriving compare, equal, compare, equal]
+  type t = [ | (int, int) u ] [@@deriving compare, equal, compare, equal]
 end
 
 module Equal = struct
@@ -422,25 +396,25 @@ module Equal = struct
 end
 
 module Equal_local = struct
-  let%test _ = ([%compare.equal: int list] [@mode local]) [ 7; 8; 9 ] [ 7; 8; 9 ]
-  let%test _ = not (([%compare.equal: int list] [@mode local]) [ 7; 8 ] [ 7; 8; 9 ])
+  let%test _ = [%compare.equal: int list] [ 7; 8; 9 ] [ 7; 8; 9 ]
+  let%test _ = not ([%compare.equal: int list] [ 7; 8 ] [ 7; 8; 9 ])
 
   let%test _ =
-    match ([%compare: int * int] [@mode local]) (1, 2) (1, 3) with
+    match [%compare: int * int] (1, 2) (1, 3) with
     | -1 -> true
     | _ -> false
   ;;
 
   let%test _ =
-    match ([%compare: int * int] [@mode local]) (1, 3) (1, 2) with
+    match [%compare: int * int] (1, 3) (1, 2) with
     | 1 -> true
     | _ -> false
   ;;
 
-  let%test _ = ([%compare.equal: string option] [@mode local]) None None
-  let%test _ = not (([%compare.equal: string option] [@mode local]) (Some "foo") None)
-  let%test _ = ([%compare.equal: string] [@mode local]) "hello" "hello"
-  let%test _ = not (([%compare.equal: string] [@mode local]) "hello" "goodbye")
+  let%test _ = [%compare.equal: string option] None None
+  let%test _ = not ([%compare.equal: string option] (Some "foo") None)
+  let%test _ = [%compare.equal: string] "hello" "hello"
+  let%test _ = not ([%compare.equal: string] "hello" "goodbye")
 end
 
 module Type_extensions : sig
@@ -450,8 +424,6 @@ module Type_extensions : sig
 
     val compare : [%compare: _ t]
     val equal : [%compare.equal: _ t]
-    val compare__local : ([%compare: _ t][@mode local])
-    val equal__local : ([%compare.equal: _ t][@mode local])
   end
 end = struct
   module type S = sig
@@ -459,8 +431,6 @@ end = struct
 
     val compare : 'a t -> 'a t -> int
     val equal : 'a t -> 'a t -> bool
-    val compare__local : 'a t -> 'a t -> int
-    val equal__local : 'a t -> 'a t -> bool
   end
 end
 
@@ -627,28 +597,26 @@ module Lazy_behavior = struct
   type a = unit
 
   let equal_a () () = assert false
-  let equal_a__local () () = assert false
   let compare_a () () = assert false
-  let compare_a__local () () = assert false
 
-  type b = int * a [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type b = int * a [@@deriving compare, equal, compare, equal]
 
   let%test _ = not (equal_b (0, ()) (1, ()))
   let%test _ = Base.Poly.( < ) (compare_b (0, ()) (1, ())) 0
 end
 
 module Not_ieee_compliant = struct
-  type t = float [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type t = float [@@deriving compare, equal, compare, equal]
 
   let%test _ = [%equal: t] nan nan
   let%test _ = Base.Poly.( = ) ([%compare: t] nan nan) 0
 end
 
 module Wildcard : sig
-  type _ transparent = int [@@deriving compare, equal, compare ~localize, equal ~localize]
-  type _ opaque [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type _ transparent = int [@@deriving compare, equal, compare, equal]
+  type _ opaque [@@deriving compare, equal, compare, equal]
 end = struct
-  type _ transparent = int [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type _ transparent = int [@@deriving compare, equal, compare, equal]
 
   let%test _ = [%equal: string transparent] 1 1
   let%test _ = not ([%equal: string transparent] 1 2)
@@ -656,8 +624,7 @@ end = struct
   let%test _ = Base.Poly.( = ) ([%compare: string transparent] 1 1) 0
   let%test _ = Base.Poly.( > ) ([%compare: string transparent] 2 1) 0
 
-  type 'a opaque = 'a option
-  [@@deriving compare, equal, compare ~localize, equal ~localize]
+  type 'a opaque = 'a option [@@deriving compare, equal, compare, equal]
 
   let%test _ = [%equal: int opaque] (Some 1) (Some 1)
   let%test _ = not ([%equal: int opaque] None (Some 1))
@@ -678,9 +645,7 @@ module Local_with_aliased_comparisons : sig
     [@@@ocaml.warning "-32"]
 
     include Ppx_compare_lib.Comparable.S with type t := t
-    include Ppx_compare_lib.Comparable.S__local with type t := t
     include Ppx_compare_lib.Equal.S with type t := t
-    include Ppx_compare_lib.Equal.S__local with type t := t
   end
   [@@ocaml.doc "@inline"]
 
@@ -700,24 +665,24 @@ end = struct
        then 0
        else (
          match a__1545_, b__1546_ with
-         | Int _a__1547_, Int _b__1548_ -> compare_int__local _a__1547_ _b__1548_
+         | Int _a__1547_, Int _b__1548_ -> compare_int _a__1547_ _b__1548_
          | Int _, _ -> -1
          | _, Int _ -> 1
          | Add (_a__1549_, _a__1551_), Add (_b__1550_, _b__1552_) ->
-           (match compare__local _a__1549_ _b__1550_ with
-            | 0 -> compare__local _a__1551_ _b__1552_
+           (match compare _a__1549_ _b__1550_ with
+            | 0 -> compare _a__1551_ _b__1552_
             | n -> n)
          | Add _, _ -> -1
          | _, Add _ -> 1
          | Sub (_a__1553_, _a__1555_), Sub (_b__1554_, _b__1556_) ->
-           (match compare__local _a__1553_ _b__1554_ with
-            | 0 -> compare__local _a__1555_ _b__1556_
+           (match compare _a__1553_ _b__1554_ with
+            | 0 -> compare _a__1555_ _b__1556_
             | n -> n))
      : t -> t -> int)
 
-  and compare = (fun a b -> compare__local a b : t -> t -> int)
+  and compare = (fun a b -> compare a b : t -> t -> int)
 
-  let _ = compare__local
+  let _ = compare
   and _ = compare
 
   let rec equal__local =
@@ -726,37 +691,33 @@ end = struct
        then true
        else (
          match a__1557_, b__1558_ with
-         | Int _a__1559_, Int _b__1560_ -> equal_int__local _a__1559_ _b__1560_
+         | Int _a__1559_, Int _b__1560_ -> equal_int _a__1559_ _b__1560_
          | Int _, _ -> false
          | _, Int _ -> false
          | Add (_a__1561_, _a__1563_), Add (_b__1562_, _b__1564_) ->
-           Stdlib.( && )
-             (equal__local _a__1561_ _b__1562_)
-             (equal__local _a__1563_ _b__1564_)
+           Stdlib.( && ) (equal _a__1561_ _b__1562_) (equal _a__1563_ _b__1564_)
          | Add _, _ -> false
          | _, Add _ -> false
          | Sub (_a__1565_, _a__1567_), Sub (_b__1566_, _b__1568_) ->
-           Stdlib.( && )
-             (equal__local _a__1565_ _b__1566_)
-             (equal__local _a__1567_ _b__1568_))
+           Stdlib.( && ) (equal _a__1565_ _b__1566_) (equal _a__1567_ _b__1568_))
      : t -> t -> bool)
 
-  and equal = (fun a b -> equal__local a b : t -> t -> bool)
+  and equal = (fun a b -> equal a b : t -> t -> bool)
 
-  let _ = equal__local
+  let _ = equal
   and _ = equal
 
   [@@@end]
 end
 
 module Test__global_exists : sig
-  type t [@@deriving compare__global, equal__global]
+  type t [@@deriving compare, equal]
 end = struct
-  type t [@@deriving compare__global, equal__global]
+  type t [@@deriving compare, equal]
 end
 
 module Test__global_extensions_exists : sig
-  type t [@@deriving compare__global, equal__global]
+  type t [@@deriving compare, equal]
 
   val equal_via_compare : t -> t -> bool
 end = struct
@@ -768,19 +729,15 @@ end = struct
 end
 
 module Test__local_exists : sig
-  type t [@@deriving compare ~localize, equal ~localize]
+  type t [@@deriving compare, equal]
 
   val equal_via_compare : t -> t -> bool
-  val equal_via_compare__local : t -> t -> bool
 end = struct
   type t = string
 
   let compare = [%compare: string]
-  let compare__local = [%compare__local: string]
   let equal = [%equal: string]
-  let equal__local = [%equal__local: string]
   let equal_via_compare = [%compare.equal: string]
-  let equal_via_compare__local = [%compare.equal__local: string]
 end
 
 module Polymorphic_variants_fully_poly_inputs : sig
@@ -913,25 +870,8 @@ module Custom_attributes = struct
   [@@deriving_inline compare ~localize, equal]
 
   let _ = fun (_ : t) -> ()
-
-  let compare__local =
-    (fun a__1655_ b__1656_ ->
-       if Stdlib.( == ) a__1655_ b__1656_
-       then 0
-       else
-         (fun x y ->
-           match x, y with
-           | "foo", "foo" -> 0
-           | "foo", _ -> -1
-           | _, "foo" -> 1
-           | _, _ -> 0)
-           a__1655_.x
-           b__1656_.x
-     : t -> t -> int)
-  ;;
-
-  let _ = compare__local
-  let compare = (fun a b -> compare__local a b : t -> t -> int)
+  let _ = compare
+  let compare = (fun a b -> compare a b : t -> t -> int)
   let _ = compare
 
   let equal =
