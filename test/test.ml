@@ -23,9 +23,7 @@ module type M1_sig = sig
 
     include Ppx_compare_lib.Comparable.S with type t := t
     include Ppx_compare_lib.Equal.S with type t := t
-    include Ppx_compare_lib.Comparable.S with type t := t
     include Ppx_compare_lib.Comparable.S__local with type t := t
-    include Ppx_compare_lib.Equal.S with type t := t
     include Ppx_compare_lib.Equal.S__local with type t := t
   end
   [@@ocaml.doc "@inline"]
@@ -42,9 +40,9 @@ module type M1_sig_wrong_name = sig
     val compare_t1 : t1 -> t1 -> int
     val equal_t1 : t1 -> t1 -> bool
     val compare_t1 : t1 -> t1 -> int
-    val compare_t1__local : local_ t1 -> local_ t1 -> int
+    val compare_t1__local : t1 @ local -> t1 @ local -> int
     val equal_t1 : t1 -> t1 -> bool
-    val equal_t1__local : local_ t1 -> local_ t1 -> bool
+    val equal_t1__local : t1 @ local -> t1 @ local -> bool
   end
   [@@ocaml.doc "@inline"]
 
@@ -59,9 +57,7 @@ module type M2_sig = sig
 
     include Ppx_compare_lib.Comparable.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Equal.S1 with type 'a t := 'a t
-    include Ppx_compare_lib.Comparable.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Comparable.S1__local with type 'a t := 'a t
-    include Ppx_compare_lib.Equal.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Equal.S1__local with type 'a t := 'a t
   end
   [@@ocaml.doc "@inline"]
@@ -81,13 +77,13 @@ module type M2_sig_wrong_name = sig
 
     val compare_t1__local
       : 'a.
-      (local_ 'a -> local_ 'a -> int) -> local_ 'a t1 -> local_ 'a t1 -> int
+      ('a @ local -> 'a @ local -> int) -> 'a t1 @ local -> 'a t1 @ local -> int
 
     val equal_t1 : 'a. ('a -> 'a -> bool) -> 'a t1 -> 'a t1 -> bool
 
     val equal_t1__local
       : 'a.
-      (local_ 'a -> local_ 'a -> bool) -> local_ 'a t1 -> local_ 'a t1 -> bool
+      ('a @ local -> 'a @ local -> bool) -> 'a t1 @ local -> 'a t1 @ local -> bool
   end
   [@@ocaml.doc "@inline"]
 
@@ -228,9 +224,7 @@ module type M26_sig = sig
 
     include Ppx_compare_lib.Comparable.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Equal.S1 with type 'a t := 'a t
-    include Ppx_compare_lib.Comparable.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Comparable.S1__local with type 'a t := 'a t
-    include Ppx_compare_lib.Equal.S1 with type 'a t := 'a t
     include Ppx_compare_lib.Equal.S1__local with type 'a t := 'a t
   end
   [@@ocaml.doc "@inline"]
@@ -466,8 +460,8 @@ end = struct
 
     val compare : 'a t -> 'a t -> int
     val equal : 'a t -> 'a t -> bool
-    val compare__local : local_ 'a t -> local_ 'a t -> int
-    val equal__local : local_ 'a t -> local_ 'a t -> bool
+    val compare__local : 'a t @ local -> 'a t @ local -> int
+    val equal__local : 'a t @ local -> 'a t @ local -> bool
   end
 end
 
@@ -684,9 +678,7 @@ module Local_with_aliased_comparisons : sig
   include sig
     [@@@ocaml.warning "-32"]
 
-    include Ppx_compare_lib.Comparable.S with type t := t
     include Ppx_compare_lib.Comparable.S__local with type t := t
-    include Ppx_compare_lib.Equal.S with type t := t
     include Ppx_compare_lib.Equal.S__local with type t := t
   end
   [@@ocaml.doc "@inline"]
@@ -720,7 +712,7 @@ end = struct
            (match compare__local _a__1553_ _b__1554_ with
             | 0 -> compare__local _a__1555_ _b__1556_
             | n -> n))
-     : local_ t -> local_ t -> int)
+     : t @ local -> t @ local -> int)
 
   and compare = (fun a b -> compare__local a b : t -> t -> int)
 
@@ -746,7 +738,7 @@ end = struct
            Stdlib.( && )
              (equal__local _a__1565_ _b__1566_)
              (equal__local _a__1567_ _b__1568_))
-     : local_ t -> local_ t -> bool)
+     : t @ local -> t @ local -> bool)
 
   and equal = (fun a b -> equal__local a b : t -> t -> bool)
 
@@ -934,7 +926,7 @@ module Custom_attributes = struct
            | _, _ -> 0)
            a__1655_.x
            b__1656_.x
-     : local_ t -> local_ t -> int)
+     : t @ local -> t @ local -> int)
   ;;
 
   let _ = compare__local

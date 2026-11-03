@@ -170,7 +170,7 @@ module Inline = struct
          match compare_int__local a__277_.x b__278_.x with
          | 0 -> A.compare a__277_.y b__278_.y
          | n -> n)
-     : local_ simple_rec -> local_ simple_rec -> int)
+     : simple_rec @ local -> simple_rec @ local -> int)
   ;;
 
   let _ = compare_simple_rec__local
@@ -189,7 +189,7 @@ module Inline = struct
          Stdlib.( && )
            (equal_int__local a__279_.x b__280_.x)
            (A.equal a__279_.y b__280_.y)
-     : local_ simple_rec -> local_ simple_rec -> bool)
+     : simple_rec @ local -> simple_rec @ local -> bool)
   ;;
 
   let _ = equal_simple_rec__local
@@ -219,7 +219,7 @@ module Inline = struct
          | A _, _ -> -1
          | _, A _ -> 1
          | B _a__285_, B _b__286_ -> A.compare _a__285_ _b__286_)
-     : local_ simple_var -> local_ simple_var -> int)
+     : simple_var @ local -> simple_var @ local -> int)
   ;;
 
   let _ = compare_simple_var__local
@@ -240,7 +240,7 @@ module Inline = struct
          | A _, _ -> false
          | _, A _ -> false
          | B _a__291_, B _b__292_ -> A.equal _a__291_ _b__292_)
-     : local_ simple_var -> local_ simple_var -> bool)
+     : simple_var @ local -> simple_var @ local -> bool)
   ;;
 
   let _ = equal_simple_var__local
@@ -273,7 +273,7 @@ module Inline = struct
              a__293_.y
              b__294_.y
          | n -> n)
-     : local_ simple_rec1 -> local_ simple_rec1 -> int)
+     : simple_rec1 @ local -> simple_rec1 @ local -> int)
   ;;
 
   let _ = compare_simple_rec1__local
@@ -295,7 +295,7 @@ module Inline = struct
               (fun a__299_ b__300_ -> equal_string a__299_ b__300_)
               a__297_.y
               b__298_.y)
-     : local_ simple_rec1 -> local_ simple_rec1 -> bool)
+     : simple_rec1 @ local -> simple_rec1 @ local -> bool)
   ;;
 
   let _ = equal_simple_rec1__local
@@ -329,7 +329,7 @@ module Inline = struct
              (fun a__307_ b__308_ -> compare_string a__307_ b__308_)
              _a__305_
              _b__306_)
-     : local_ simple_var1 -> local_ simple_var1 -> int)
+     : simple_var1 @ local -> simple_var1 @ local -> int)
   ;;
 
   let _ = compare_simple_var1__local
@@ -354,7 +354,7 @@ module Inline = struct
              (fun a__315_ b__316_ -> equal_string a__315_ b__316_)
              _a__313_
              _b__314_)
-     : local_ simple_var1 -> local_ simple_var1 -> bool)
+     : simple_var1 @ local -> simple_var1 @ local -> bool)
   ;;
 
   let _ = equal_simple_var1__local
@@ -377,9 +377,9 @@ module Inline = struct
 
   let compare_might_need_eta_rec__local
     : 'a.
-    (local_ 'a -> local_ 'a -> int)
-    -> local_ 'a might_need_eta_rec
-    -> local_ 'a might_need_eta_rec
+    ('a @ local -> 'a @ local -> int)
+    -> 'a might_need_eta_rec @ local
+    -> 'a might_need_eta_rec @ local
     -> int
     =
     fun _cmp__a a__317_ b__318_ ->
@@ -411,9 +411,9 @@ module Inline = struct
 
   let equal_might_need_eta_rec__local
     : 'a.
-    (local_ 'a -> local_ 'a -> bool)
-    -> local_ 'a might_need_eta_rec
-    -> local_ 'a might_need_eta_rec
+    ('a @ local -> 'a @ local -> bool)
+    -> 'a might_need_eta_rec @ local
+    -> 'a might_need_eta_rec @ local
     -> bool
     =
     fun _cmp__a a__325_ b__326_ ->
@@ -452,9 +452,9 @@ module Inline = struct
 
   let compare_might_need_eta_var__local
     : 'a.
-    (local_ 'a -> local_ 'a -> int)
-    -> local_ 'a might_need_eta_var
-    -> local_ 'a might_need_eta_var
+    ('a @ local -> 'a @ local -> int)
+    -> 'a might_need_eta_var @ local
+    -> 'a might_need_eta_var @ local
     -> int
     =
     fun _cmp__a a__333_ b__334_ ->
@@ -490,9 +490,9 @@ module Inline = struct
 
   let equal_might_need_eta_var__local
     : 'a.
-    (local_ 'a -> local_ 'a -> bool)
-    -> local_ 'a might_need_eta_var
-    -> local_ 'a might_need_eta_var
+    ('a @ local -> 'a @ local -> bool)
+    -> 'a might_need_eta_var @ local
+    -> 'a might_need_eta_var @ local
     -> bool
     =
     fun _cmp__a a__349_ b__350_ ->
@@ -537,7 +537,7 @@ module Inline = struct
   let _ = fun (_ : 'a mut) -> ()
 
   let compare_mut__local
-    : 'a. (local_ 'a -> local_ 'a -> int) -> local_ 'a mut -> local_ 'a mut -> int
+    : 'a. ('a @ local -> 'a @ local -> int) -> 'a mut @ local -> 'a mut @ local -> int
     =
     fun _cmp__a a__365_ b__366_ ->
     if Stdlib.( == ) a__365_ b__366_
@@ -563,7 +563,7 @@ module Inline = struct
   let _ = compare_mut
 
   let equal_mut__local
-    : 'a. (local_ 'a -> local_ 'a -> bool) -> local_ 'a mut -> local_ 'a mut -> bool
+    : 'a. ('a @ local -> 'a @ local -> bool) -> 'a mut @ local -> 'a mut @ local -> bool
     =
     fun _cmp__a a__369_ b__370_ ->
     if Stdlib.( == ) a__369_ b__370_
@@ -605,7 +605,7 @@ module Inline = struct
              a__373_.y
              b__374_.y
          | n -> n)
-     : local_ recursive -> local_ recursive -> int)
+     : recursive @ local -> recursive @ local -> int)
 
   and compare_recursive =
     (fun a b -> compare_recursive__local a b : recursive -> recursive -> int)
@@ -625,7 +625,7 @@ module Inline = struct
               (fun a__379_ b__380_ -> equal_recursive a__379_ b__380_)
               a__377_.y
               b__378_.y)
-     : local_ recursive -> local_ recursive -> bool)
+     : recursive @ local -> recursive @ local -> bool)
 
   and equal_recursive =
     (fun a b -> equal_recursive__local a b : recursive -> recursive -> bool)
@@ -646,7 +646,10 @@ module Inline = struct
 
   let rec compare_recursive1__local
     : 'a.
-    (local_ 'a -> local_ 'a -> int) -> local_ 'a recursive1 -> local_ 'a recursive1 -> int
+    ('a @ local -> 'a @ local -> int)
+    -> 'a recursive1 @ local
+    -> 'a recursive1 @ local
+    -> int
     =
     fun _cmp__a a__381_ b__382_ ->
     if Stdlib.( == ) a__381_ b__382_
@@ -681,9 +684,9 @@ module Inline = struct
 
   let rec equal_recursive1__local
     : 'a.
-    (local_ 'a -> local_ 'a -> bool)
-    -> local_ 'a recursive1
-    -> local_ 'a recursive1
+    ('a @ local -> 'a @ local -> bool)
+    -> 'a recursive1 @ local
+    -> 'a recursive1 @ local
     -> bool
     =
     fun _cmp__a a__393_ b__394_ ->
@@ -728,9 +731,9 @@ module Inline = struct
 
     let compare_recursive1__local
       : 'a.
-      (local_ 'a -> local_ 'a -> int)
-      -> local_ 'a recursive1
-      -> local_ 'a recursive1
+      ('a @ local -> 'a @ local -> int)
+      -> 'a recursive1 @ local
+      -> 'a recursive1 @ local
       -> int
       =
       fun _cmp__a a__405_ b__406_ ->
@@ -770,9 +773,9 @@ module Inline = struct
 
     let equal_recursive1__local
       : 'a.
-      (local_ 'a -> local_ 'a -> bool)
-      -> local_ 'a recursive1
-      -> local_ 'a recursive1
+      ('a @ local -> 'a @ local -> bool)
+      -> 'a recursive1 @ local
+      -> 'a recursive1 @ local
       -> bool
       =
       fun _cmp__a a__417_ b__418_ ->

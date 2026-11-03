@@ -8,7 +8,6 @@ module%template With_compare : sig
   include sig
     [@@@ocaml.warning "-32"]
 
-    include Ppx_compare_lib.Comparable.S with type t := t
     include Ppx_compare_lib.Comparable.S__local with type t := t
   end
   [@@ocaml.doc "@inline"]
@@ -18,7 +17,7 @@ end = struct
   type t = int [@@deriving_inline compare [@mode local]]
 
   let _ = fun (_ : t) -> ()
-  let compare__local = (compare_int__local : local_ t -> local_ t -> int)
+  let compare__local = (compare_int__local : t @ local -> t @ local -> int)
   let _ = compare__local
   let compare = (fun a b -> compare__local a b : t -> t -> int)
   let _ = compare
@@ -44,7 +43,6 @@ module%template With_equal : sig
   include sig
     [@@@ocaml.warning "-32"]
 
-    include Ppx_compare_lib.Equal.S with type t := t
     include Ppx_compare_lib.Equal.S__local with type t := t
   end
   [@@ocaml.doc "@inline"]
@@ -54,7 +52,7 @@ end = struct
   type t = int [@@deriving_inline equal [@mode local]]
 
   let _ = fun (_ : t) -> ()
-  let equal__local = (equal_int__local : local_ t -> local_ t -> bool)
+  let equal__local = (equal_int__local : t @ local -> t @ local -> bool)
   let _ = equal__local
   let equal = (fun a b -> equal__local a b : t -> t -> bool)
   let _ = equal
@@ -187,9 +185,7 @@ module%template _ : sig
   include sig
     [@@@ocaml.warning "-32"]
 
-    include Ppx_compare_lib.Comparable.S with type t := t
     include Ppx_compare_lib.Comparable.S__local with type t := t
-    include Ppx_compare_lib.Equal.S with type t := t
     include Ppx_compare_lib.Equal.S__local with type t := t
   end
   [@@ocaml.doc "@inline"]

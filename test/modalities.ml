@@ -51,7 +51,6 @@ module Compare_local : sig
   include sig
     [@@@ocaml.warning "-32"]
 
-    include Ppx_compare_lib.Comparable.S with type t := t @@ portable
     include Ppx_compare_lib.Comparable.S__local with type t := t @@ portable
   end
   [@@ocaml.doc "@inline"]
@@ -61,7 +60,7 @@ end = struct
   type t = int [@@deriving_inline compare ~localize ~portable]
 
   let _ = fun (_ : t) -> ()
-  let compare__local @ portable = (compare_int__local : local_ t -> local_ t -> int)
+  let compare__local @ portable = (compare_int__local : t @ local -> t @ local -> int)
   let _ = compare__local
   let compare = (fun a b -> compare__local a b : t -> t -> int)
   let _ = compare
@@ -75,7 +74,6 @@ module%template [@mode local] Compare : sig
   include sig
     [@@@ocaml.warning "-32"]
 
-    include Ppx_compare_lib.Comparable.S with type t := t @@ portable
     include Ppx_compare_lib.Comparable.S__local with type t := t @@ portable
   end
   [@@ocaml.doc "@inline"]
@@ -98,7 +96,7 @@ end = struct
          match compare_int__local a__007_.a b__008_.a with
          | 0 -> compare_int__local a__007_.b b__008_.b
          | n -> n)
-     : local_ t -> local_ t -> int)
+     : t @ local -> t @ local -> int)
   ;;
 
   let _ = compare__local
@@ -156,7 +154,6 @@ module Equal_local : sig
   include sig
     [@@@ocaml.warning "-32"]
 
-    include Ppx_compare_lib.Equal.S with type t := t @@ portable
     include Ppx_compare_lib.Equal.S__local with type t := t @@ portable
   end
   [@@ocaml.doc "@inline"]
@@ -166,7 +163,7 @@ end = struct
   type t = int [@@deriving_inline equal ~localize ~portable]
 
   let _ = fun (_ : t) -> ()
-  let equal__local @ portable = (equal_int__local : local_ t -> local_ t -> bool)
+  let equal__local @ portable = (equal_int__local : t @ local -> t @ local -> bool)
   let _ = equal__local
   let equal = (fun a b -> equal__local a b : t -> t -> bool)
   let _ = equal
@@ -180,7 +177,6 @@ module%template [@mode local] Equal : sig
   include sig
     [@@@ocaml.warning "-32"]
 
-    include Ppx_compare_lib.Equal.S with type t := t @@ portable
     include Ppx_compare_lib.Equal.S__local with type t := t @@ portable
   end
   [@@ocaml.doc "@inline"]
@@ -190,7 +186,7 @@ end = struct
   type t = int [@@deriving_inline equal ~localize ~portable]
 
   let _ = fun (_ : t) -> ()
-  let equal__local @ portable = (equal_int__local : local_ t -> local_ t -> bool)
+  let equal__local @ portable = (equal_int__local : t @ local -> t @ local -> bool)
   let _ = equal__local
   let equal = (fun a b -> equal__local a b : t -> t -> bool)
   let _ = equal

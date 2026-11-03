@@ -22,3 +22,12 @@ module Ppx_template_explicit_prevents_flag_from_raising = struct
     [@@mode m = (local, global)] [@@deriving compare [@mode.explicit m]]
   end
 end
+
+module Extension_points_do_not_require_explicit_locality = struct
+  type t = int
+  type compare = [%compare: t]
+
+  let [%compare: t] = [%compare: t]
+  let [%equal: t] = [%equal: t]
+  let equal_via_compare = [%compare.equal: t]
+end

@@ -2,6 +2,7 @@
     module directly. *)
 
 open Basement.Or_null_shim.Export
+open Basement.Primitives
 
 module Definitions = struct
   [%%template
@@ -17,13 +18,14 @@ module Definitions = struct
     module type S = sig
       type t : any
 
-      val compare : (t compare[@mode l]) [@@mode l]
+      val compare : (t compare[@mode l]) [@@mode l = (global, l)]
     end
 
     module type S1 = sig
       type 'a t : any
 
-      val compare : ('a compare[@mode l]) -> ('a t compare[@mode l]) [@@mode l]
+      val compare : ('a compare[@mode l]) -> ('a t compare[@mode l])
+      [@@mode l = (global, l)]
     end
 
     module type S2 = sig
@@ -33,7 +35,7 @@ module Definitions = struct
         :  ('a compare[@mode l])
         -> ('b compare[@mode l])
         -> (('a, 'b) t compare[@mode l])
-      [@@mode l]
+      [@@mode l = (global, l)]
     end
 
     module type S3 = sig
@@ -44,7 +46,7 @@ module Definitions = struct
         -> ('b compare[@mode l])
         -> ('c compare[@mode l])
         -> (('a, 'b, 'c) t compare[@mode l])
-      [@@mode l]
+      [@@mode l = (global, l)]
     end]
   end
 
@@ -55,13 +57,13 @@ module Definitions = struct
     module type S = sig
       type t : any
 
-      val equal : (t equal[@mode l]) [@@mode l]
+      val equal : (t equal[@mode l]) [@@mode l = (global, l)]
     end
 
     module type S1 = sig
       type 'a t : any
 
-      val equal : ('a equal[@mode l]) -> ('a t equal[@mode l]) [@@mode l]
+      val equal : ('a equal[@mode l]) -> ('a t equal[@mode l]) [@@mode l = (global, l)]
     end
 
     module type S2 = sig
@@ -71,7 +73,7 @@ module Definitions = struct
         :  ('a equal[@mode l])
         -> ('b equal[@mode l])
         -> (('a, 'b) t equal[@mode l])
-      [@@mode l]
+      [@@mode l = (global, l)]
     end
 
     module type S3 = sig
@@ -82,7 +84,7 @@ module Definitions = struct
         -> ('b equal[@mode l])
         -> ('c equal[@mode l])
         -> (('a, 'b, 'c) t equal[@mode l])
-      [@@mode l]
+      [@@mode l = (global, l)]
     end]
   end
 end
@@ -114,7 +116,7 @@ module type Ppx_compare_lib = sig @@ portable
     val compare_array
       : ('a : k mod separable).
       ('a compare[@mode l]) -> ('a array compare[@mode l])
-    [@@kind k = base_or_null]
+    [@@kind k = (base_or_null, value_or_null mod external64)]
 
     val compare_iarray
       : ('a : k mod separable).
@@ -149,7 +151,7 @@ module type Ppx_compare_lib = sig @@ portable
     val equal_array
       : ('a : k mod separable).
       ('a equal[@mode l]) -> ('a array equal[@mode l])
-    [@@kind k = base_or_null]
+    [@@kind k = (base_or_null, value_or_null mod external64)]
 
     val equal_iarray
       : ('a : k mod separable).
@@ -167,12 +169,12 @@ module type Ppx_compare_lib = sig @@ portable
     (** Unboxed numeric types *)
 
     val compare_float_u : (float# compare[@mode l]) [@@zero_alloc arity 2]
-    val compare_int32_u : (int32# compare[@mode l]) [@@zero_alloc arity 2]
-    val compare_int64_u : (int64# compare[@mode l]) [@@zero_alloc arity 2]
-    val compare_nativeint_u : (nativeint# compare[@mode l]) [@@zero_alloc arity 2]
+    val compare_int32_u : (Int32_u.t compare[@mode l]) [@@zero_alloc arity 2]
+    val compare_int64_u : (Int64_u.t compare[@mode l]) [@@zero_alloc arity 2]
+    val compare_nativeint_u : (Nativeint_u.t compare[@mode l]) [@@zero_alloc arity 2]
     val equal_float_u : (float# equal[@mode l]) [@@zero_alloc arity 2]
-    val equal_int32_u : (int32# equal[@mode l]) [@@zero_alloc arity 2]
-    val equal_int64_u : (int64# equal[@mode l]) [@@zero_alloc arity 2]
-    val equal_nativeint_u : (nativeint# equal[@mode l]) [@@zero_alloc arity 2]]
+    val equal_int32_u : (Int32_u.t equal[@mode l]) [@@zero_alloc arity 2]
+    val equal_int64_u : (Int64_u.t equal[@mode l]) [@@zero_alloc arity 2]
+    val equal_nativeint_u : (Nativeint_u.t equal[@mode l]) [@@zero_alloc arity 2]]
   end
 end

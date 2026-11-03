@@ -305,8 +305,8 @@ module Make (Params : Params) = struct
 
   let compare_ignore ~loc value1 value2 =
     [%expr
-      let (_ : _) = [%e value1]
-      and (_ : _) = [%e value2] in
+      let _ : _ = [%e value1]
+      and _ : _ = [%e value2] in
       [%e const ~loc Equal]]
   ;;
 
@@ -684,10 +684,10 @@ module Make (Params : Params) = struct
     in
     let body =
       let full_body = eabstract ~loc patts function_body in
-      (* When zero_alloc is true, we must NOT eta-reduce, because zero_alloc annotations
-         don't work on "redirects" like [let foo = bar]. We need the eta-expanded form
-         [let foo a b = bar a b] for zero_alloc to work. *)
-      if zero_alloc
+      (* When zero_alloc is present, we must NOT eta-reduce, because zero_alloc
+         annotations don't work on "redirects" like [let foo = bar]. We need the
+         eta-expanded form [let foo a b = bar a b] for zero_alloc to work. *)
+      if Option.is_some zero_alloc
       then full_body
       else eta_reduce_if_possible_and_nonrec ~rec_flag full_body
     in
@@ -695,26 +695,33 @@ module Make (Params : Params) = struct
       if portable then [ Loc.make (Ppxlib_jane.Mode "portable") ~loc ] else []
     in
     let zero_alloc_attrs =
-      if zero_alloc
-      then
-        [ attribute ~loc ~name:(Loc.make ~loc "zero_alloc") ~payload:(PStr [])
+      match zero_alloc with
+      | Some payload ->
+        [ attribute ~loc ~name:(Loc.make ~loc "zero_alloc") ~payload
         ; attribute ~loc ~name:(Loc.make ~loc "inline") ~payload:(PStr [])
         ]
-      else []
+      | None -> []
     in
     let binding =
       if poly_scheme
       then
         Ppxlib_jane.Ast_builder.Default.value_binding
           ~loc
-          ~pat:(ppat_constraint ~loc bnd (scheme_of_td ~hide ~with_local td))
+          ~pat:bnd
           ~expr:body
+          ~constraint_:
+            (Some
+               (Pvc_constraint
+                  { locally_abstract_univars = []
+                  ; typ = scheme_of_td ~hide ~with_local td
+                  }))
           ~modes
       else
         Ppxlib_jane.Ast_builder.Default.value_binding
           ~loc
           ~pat:bnd
           ~expr:(pexp_constraint ~loc body (scheme_of_td ~hide ~with_local td))
+          ~constraint_:None
           ~modes
     in
     { binding with pvb_attributes = zero_alloc_attrs @ binding.pvb_attributes }
@@ -745,12 +752,12 @@ module Make (Params : Params) = struct
         (List.map tds ~f:(fun td ->
            let loc = td.ptype_name.loc in
            let zero_alloc_attrs =
-             if zero_alloc
-             then
-               [ attribute ~loc ~name:(Loc.make ~loc "zero_alloc") ~payload:(PStr [])
+             match zero_alloc with
+             | Some payload ->
+               [ attribute ~loc ~name:(Loc.make ~loc "zero_alloc") ~payload
                ; attribute ~loc ~name:(Loc.make ~loc "inline") ~payload:(PStr [])
                ]
-             else []
+             | None -> []
            in
            let binding =
              value_binding
@@ -825,9 +832,9 @@ module Make (Params : Params) = struct
         in
         let name = function_name ~with_local td.ptype_name.txt in
         let zero_alloc_attr =
-          if zero_alloc
-          then [ attribute ~loc ~name:(Loc.make ~loc "zero_alloc") ~payload:(PStr []) ]
-          else []
+          match zero_alloc with
+          | Some payload -> [ attribute ~loc ~name:(Loc.make ~loc "zero_alloc") ~payload ]
+          | None -> []
         in
         psig_value
           ~loc
@@ -848,6 +855,7 @@ module Make (Params : Params) = struct
   ;;
 
   let sig_type_decl ~ctxt (rec_flag, tds) ~localize ~portable ~zero_alloc =
+    let localize, portable = localize, portable in
     let loc = Expansion_context.Deriver.derived_item_loc ctxt in
     let module_name =
       match kind with
@@ -867,11 +875,8 @@ module Make (Params : Params) = struct
           (if portable then [ Loc.make ~loc (Ppxlib_jane.Modality "portable") ] else [])
         include_infos
     in
-    match mk_named_sig ~with_local:false, mk_named_sig ~with_local:true with
-    | Some include_infos, _ when (not localize) && not zero_alloc ->
-      [ psig_include include_infos ]
-    | Some include_infos, Some include_infos_local when localize && not zero_alloc ->
-      [ psig_include include_infos; psig_include include_infos_local ]
+    match mk_named_sig ~with_local:localize, zero_alloc with
+    | Some include_infos, (* ~zero_alloc: *) None -> [ psig_include include_infos ]
     | _ -> mk_sig ~ctxt (rec_flag, tds) ~localize ~portable ~zero_alloc
   ;;
 

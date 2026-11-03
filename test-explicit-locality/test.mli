@@ -32,3 +32,12 @@ module Ppx_template_explicit_prevents_flag_from_raising : sig
     [@@mode m = (local, global)] [@@deriving compare [@mode.explicit m]]
   end
 end
+
+module Extension_points_do_not_require_explicit_locality : sig
+  type t = int
+  type compare = [%compare: t]
+
+  val compare : compare
+  val equal : [%equal: t]
+  val equal_via_compare : [%compare.equal: t]
+end

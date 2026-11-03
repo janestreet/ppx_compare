@@ -1,4 +1,5 @@
 open Basement.Or_null_shim.Export
+open! Basement.Primitives
 include Ppx_compare_lib_intf.Definitions
 
 [@@@warning "-incompatible-with-upstream"]
@@ -20,19 +21,19 @@ external box_float
   = "%box_float"
 
 external box_int32
-  :  (int32#[@local_opt])
+  :  (Int32_u.t[@local_opt])
   -> (int32[@local_opt])
   @@ portable
   = "%box_int32"
 
 external box_int64
-  :  (int64#[@local_opt])
+  :  (Int64_u.t[@local_opt])
   -> (int64[@local_opt])
   @@ portable
   = "%box_int64"
 
 external box_nativeint
-  :  nativeint#
+  :  Nativeint_u.t
   -> (nativeint[@local_opt])
   @@ portable
   = "%box_nativeint"
@@ -145,7 +146,7 @@ module Builtin = struct
   [%%template
   [@@@kind.default k = base_or_null]
 
-  let[@mode local] compare_array
+  let compare_array_internal
     (type a : k mod separable)
     compare_elt
     (a : a array @ local)
@@ -172,12 +173,12 @@ module Builtin = struct
         loop 0 [@nontail]))
   ;;
 
-  let compare_array = [%eta3 compare_array [@kind k] [@mode local]]]
+  let[@mode __ = (global, local)] compare_array = [%eta3 compare_array_internal [@kind k]]]
 
   [%%template
   [@@@kind.default k = base_or_null]
 
-  let[@mode local] compare_iarray
+  let compare_iarray_internal
     (type a : k mod separable)
     compare_elt
     (a : a Iarray.t @ local)
@@ -204,17 +205,20 @@ module Builtin = struct
         loop 0 [@nontail]))
   ;;
 
-  let compare_iarray = [%eta3 compare_iarray [@kind k] [@mode local]]]
+  let[@mode __ = (local, global)] compare_iarray =
+    [%eta3 compare_iarray_internal [@kind k]]
+  ;;]
 
   [%%template
   [@@@kind.default __ = value_or_null mod external64]
   [@@@mode.default l = (global, local)]
 
+  let compare_array = (compare_array [@kind value_or_null] [@mode l])
   let compare_iarray = (compare_iarray [@kind value_or_null] [@mode l])]
 
   [%%template
-  let[@mode local] compare_ref compare_elt (a @ local) (b @ local) = compare_elt !a !b
-  let compare_ref = [%eta3 compare_ref [@mode local]]]
+  let compare_ref_internal compare_elt (a @ local) (b @ local) = compare_elt !a !b
+  let[@mode __ = (global, local)] compare_ref = [%eta3 compare_ref_internal]]
 
   [%%template
   [@@@mode.default l = (global, local)]
@@ -256,7 +260,7 @@ module Builtin = struct
   [%%template
   [@@@kind.default k = base_or_null]
 
-  let[@mode local] equal_array
+  let equal_array_internal
     (type a : k mod separable)
     equal_elt
     (a : a array @ local)
@@ -278,12 +282,12 @@ module Builtin = struct
     loop 0 [@nontail]
   ;;
 
-  let equal_array = [%eta3 equal_array [@kind k] [@mode local]]]
+  let[@mode __ = (local, global)] equal_array = [%eta3 equal_array_internal [@kind k]]]
 
   [%%template
   [@@@kind.default k = base_or_null]
 
-  let[@mode local] equal_iarray
+  let equal_iarray_internal
     (type a : k mod separable)
     equal_elt
     (a : a Iarray.t @ local)
@@ -305,15 +309,16 @@ module Builtin = struct
     loop 0 [@nontail]
   ;;
 
-  let equal_iarray = [%eta3 equal_iarray [@kind k] [@mode local]]]
+  let[@mode __ = (local, global)] equal_iarray = [%eta3 equal_iarray_internal [@kind k]]]
 
   [%%template
   [@@@kind.default __ = value_or_null mod external64]
   [@@@mode.default l = (global, local)]
 
+  let equal_array = (equal_array [@kind value_or_null] [@mode l])
   let equal_iarray = (equal_iarray [@kind value_or_null] [@mode l])]
 
   [%%template
-  let[@mode local] equal_ref equal_elt (a @ local) (b @ local) = equal_elt !a !b
-  let equal_ref = [%eta3 equal_ref [@mode local]]]
+  let equal_ref_internal equal_elt (a @ local) (b @ local) = equal_elt !a !b
+  let[@mode __ = (local, global)] equal_ref = [%eta3 equal_ref_internal]]
 end

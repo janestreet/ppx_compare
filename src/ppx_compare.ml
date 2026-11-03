@@ -10,7 +10,8 @@ let () =
     (Set require_explicit_locality)
     ~doc:
       "If this flag is passed, [ppx_compare] will require locality to be stated \
-       explicitly. This means either using [[@@deriving compare__global]], [[@@deriving \
+       explicitly for derived compare and equal functions, but not for extension points. \
+       This means either using [[@@deriving compare__global]], [[@@deriving \
        compare__local]], or the equivalent [[@@deriving compare [@mode m]]] with \
        [ppx_template]."
 ;;
@@ -20,9 +21,18 @@ let require_explicit_locality ~explicit ~loc ~name =
   then Location.raise_errorf ~loc "deriving %s: must specify global/local" name
 ;;
 
+let zero_alloc_arg =
+  Deriving.Args.arg
+    "zero_alloc"
+    Ast_pattern.(
+      map0 (pexp_ident (lident (string "zero_alloc"))) ~f:(PStr [])
+      ||| map1 __ ~f:(fun expression ->
+        PStr [ Ast_builder.Default.pstr_eval ~loc:expression.pexp_loc expression [] ]))
+;;
+
 let generator f ~explicit_localize ~name =
   let args () =
-    Deriving.Args.(empty +> flag "unboxed" +> flag "portable" +> flag "zero_alloc")
+    Deriving.Args.(empty +> flag "unboxed" +> flag "portable" +> zero_alloc_arg)
   in
   let f ~ctxt (rf, tds) ~localize ~unboxed ~portable ~zero_alloc =
     let loc = Expansion_context.Deriver.derived_item_loc ctxt in
@@ -66,11 +76,19 @@ let () =
   |> Deriving.ignore
 ;;
 
-let compare_local =
-  deriver "compare__local" (module Compare) ~explicit_localize:(Some true)
-;;
+include struct
+  open struct
+    let localize = true
+  end
 
-let equal_local = deriver "equal__local" (module Equal) ~explicit_localize:(Some true)
+  let compare_local =
+    deriver "compare__local" (module Compare) ~explicit_localize:(Some localize)
+  ;;
+
+  let equal_local =
+    deriver "equal__local" (module Equal) ~explicit_localize:(Some localize)
+  ;;
+end
 
 let replace_underscores_by_variables =
   let map =
@@ -86,12 +104,6 @@ let replace_underscores_by_variables =
     end
   in
   map#core_type
-;;
-
-let declare_maybe_raise_if_not_explicit name context pattern f ~explicit =
-  Extension.declare name context pattern (fun ~loc ~path a ->
-    require_explicit_locality ~explicit ~loc ~name;
-    f ~loc ~path a)
 ;;
 
 let () =
@@ -118,53 +130,48 @@ let () =
        ~f:
          (fun
            (name, explicit_local_name, explicit_global_name, type_, core_type, pattern) ->
-         let global_extension_types name ~explicit =
+         let global_extension_types name =
            ( name
            , type_ ~with_local:false
            , core_type ~with_local:false
-           , Option.map pattern ~f:(fun pattern -> pattern ~with_local:false)
-           , explicit )
+           , Option.map pattern ~f:(fun pattern -> pattern ~with_local:false) )
          in
-         let local_extension_types name ~explicit =
+         let local_extension_types name =
            ( name
            , type_ ~with_local:true
            , core_type ~with_local:true
-           , Option.map pattern ~f:(fun pattern -> pattern ~with_local:true)
-           , explicit )
+           , Option.map pattern ~f:(fun pattern -> pattern ~with_local:true) )
          in
-         [ global_extension_types name ~explicit:false
-         ; global_extension_types explicit_global_name ~explicit:true
-         ; local_extension_types explicit_local_name ~explicit:true
+         [ global_extension_types name
+         ; global_extension_types explicit_global_name
+         ; local_extension_types explicit_local_name
          ])
-  |> List.iter ~f:(fun (name, type_, core_type, pattern, explicit) ->
+  |> List.iter ~f:(fun (name, type_, core_type, pattern) ->
     Driver.register_transformation
       (if String.is_prefix name ~prefix:"@" then String.drop_prefix name 1 else name)
       ~rules:
         (Context_free.Rule.extension
-           (declare_maybe_raise_if_not_explicit
+           (Extension.declare
               name
               Core_type
               Ast_pattern.(ptyp __)
               (fun ~loc ~path:_ ty ->
-                type_ ~hide:true ~loc (replace_underscores_by_variables ty))
-              ~explicit)
+                type_ ~hide:true ~loc (replace_underscores_by_variables ty)))
          :: Context_free.Rule.extension
-              (declare_maybe_raise_if_not_explicit
+              (Extension.declare
                  name
                  Expression
                  Ast_pattern.(ptyp __)
-                 (fun ~loc:_ ~path:_ ty -> core_type ty)
-                 ~explicit)
+                 (fun ~loc:_ ~path:_ ty -> core_type ty))
          ::
          (match pattern with
           | None -> []
           | Some pattern ->
             [ Context_free.Rule.extension
-                (declare_maybe_raise_if_not_explicit
+                (Extension.declare
                    name
                    Pattern
                    Ast_pattern.(ptyp __)
-                   (fun ~loc:_ ~path:_ ty -> pattern ty)
-                   ~explicit)
+                   (fun ~loc:_ ~path:_ ty -> pattern ty))
             ])))
 ;;
